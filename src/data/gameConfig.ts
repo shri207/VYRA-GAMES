@@ -27,6 +27,7 @@ export interface GameData {
   coverImage: string;
   bannerImage: string;
   playtestUrl?: string;
+  playStoreUrl?: string;
   features: GameFeature[];
   characterSkins: CharacterSkin[];
   systemSpecs: {
@@ -42,11 +43,11 @@ export const CM_VIJAY_GAME: GameData = {
   id: 'cm-vijay-street-battle',
   title: 'CM Vijay – Street Battle',
   tagline: 'Rooted in Tamil Street Culture. Built for Hard-Hitting 2D Action.',
-  eyebrow: 'FEATURED PROJECT',
+  eyebrow: 'OUT NOW ON GOOGLE PLAY',
   genre: '2D Beat \'Em Up / Street Combat Action',
-  platforms: ['Android (Initial Target)', 'PC (Future Consideration)'],
-  status: 'In Active Development',
-  statusBadge: 'Closed Playtest Pre-Registration',
+  platforms: ['Android (Google Play)', 'PC (Future Consideration)'],
+  status: 'Released',
+  statusBadge: 'Out Now on Google Play',
   engine: 'Godot Engine 4 (2D Physics & Animation State Machines)',
   description:
     'Step into a stylized action experience featuring colorful 2D visuals, character-inspired designs, challenging enemy encounters, and street-combat energy rooted in Tamil pop culture.',
@@ -54,6 +55,7 @@ export const CM_VIJAY_GAME: GameData = {
     'When corrupt forces overtake the city quarters and historic streets, a charismatic people\'s champion takes a stand. Battle through bustling market crossroads, temple avenues, and urban flyovers in classic arcade-style side-scrolling beat \'em up action.',
   coverImage: '/images/cm-vijay-cover.svg?v=2',
   bannerImage: '/images/cm-vijay-cover.svg?v=2',
+  playStoreUrl: 'https://play.google.com/store/apps/details?id=com.vyragames.streetbattle',
   features: [
     {
       id: 'combat',

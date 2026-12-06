@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, MotionConfig } from 'motion/react';
 import { Navbar, NavTab } from './components/Navbar.tsx';
 import { HeroSection } from './components/HeroSection.tsx';
 import { StudioIntro } from './components/StudioIntro.tsx';
@@ -20,6 +21,43 @@ import { PrivacyBanner } from './components/PrivacyBanner.tsx';
 import { analytics } from './utils/analytics.ts';
 
 type AppView = NavTab | 'game-details';
+
+const STUDIO_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+interface SectionRevealProps {
+  children: React.ReactNode;
+  delay?: number;
+  immediate?: boolean;
+}
+
+const SectionReveal: React.FC<SectionRevealProps> = ({
+  children,
+  delay = 0,
+  immediate = false,
+}) => {
+  if (immediate) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.65, delay, ease: STUDIO_EASE }}
+      >
+        {children}
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some', margin: '0px 0px -60px 0px' }}
+      transition={{ duration: 0.65, delay, ease: STUDIO_EASE }}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
 export default function App() {
   const [currentView, setCurrentView] = useState<AppView>('home');
@@ -58,90 +96,128 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#17130F] text-[#F6ECDD] flex flex-col font-sans selection:bg-[#C99A45]/30 selection:text-[#F6ECDD]">
-      {/* Sticky Header */}
-      <Navbar
-        activeTab={currentView === 'game-details' ? 'games' : currentView}
-        onNavigate={handleNavigate}
-        onOpenWaitlist={() => setWaitlistOpen(true)}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#17130F] text-[#F6ECDD] flex flex-col font-sans selection:bg-[#C99A45]/30 selection:text-[#F6ECDD]">
+        {/* Sticky Header */}
+        <Navbar
+          activeTab={currentView === 'game-details' ? 'games' : currentView}
+          onNavigate={handleNavigate}
+          onOpenWaitlist={() => setWaitlistOpen(true)}
+        />
 
-      {/* Main Content Area */}
-      <main className="flex-1">
-        {currentView === 'home' && (
-          <>
-            <HeroSection
-              onExploreGames={() => handleNavigate('games')}
-              onDiscoverStudio={() => handleNavigate('about')}
-            />
-            <StudioIntro />
-            <MascotSpotlight />
-            <FeaturedGame
-              onExploreGame={handleOpenGameDetails}
-              onOpenWaitlist={() => setWaitlistOpen(true)}
-            />
-            <CreativePhilosophy />
-            <BehindTheBuild onNavigateDevlog={() => handleNavigate('devlog')} />
-            <TamilHeritageSection />
-            <CallToAction
-              onExploreGames={() => handleNavigate('games')}
-              onContactStudio={() => handleNavigate('contact')}
-            />
-          </>
-        )}
+        {/* Main Content Area */}
+        <main className="flex-1">
+          {currentView === 'home' && (
+            <>
+              <SectionReveal immediate>
+                <HeroSection
+                  onExploreGames={() => handleNavigate('games')}
+                  onDiscoverStudio={() => handleNavigate('about')}
+                />
+              </SectionReveal>
+              <SectionReveal>
+                <StudioIntro />
+              </SectionReveal>
+              <SectionReveal>
+                <MascotSpotlight />
+              </SectionReveal>
+              <SectionReveal>
+                <FeaturedGame
+                  onExploreGame={handleOpenGameDetails}
+                  onOpenWaitlist={() => setWaitlistOpen(true)}
+                />
+              </SectionReveal>
+              <SectionReveal>
+                <CreativePhilosophy />
+              </SectionReveal>
+              <SectionReveal>
+                <BehindTheBuild onNavigateDevlog={() => handleNavigate('devlog')} />
+              </SectionReveal>
+              <SectionReveal>
+                <TamilHeritageSection />
+              </SectionReveal>
+              <SectionReveal>
+                <CallToAction
+                  onExploreGames={() => handleNavigate('games')}
+                  onContactStudio={() => handleNavigate('contact')}
+                />
+              </SectionReveal>
+            </>
+          )}
 
-        {currentView === 'games' && (
-          <GamesCatalogView
-            onSelectGame={handleOpenGameDetails}
-            onOpenWaitlist={() => setWaitlistOpen(true)}
+          {currentView === 'games' && (
+            <SectionReveal immediate>
+              <GamesCatalogView
+                onSelectGame={handleOpenGameDetails}
+                onOpenWaitlist={() => setWaitlistOpen(true)}
+              />
+            </SectionReveal>
+          )}
+
+          {currentView === 'game-details' && (
+            <SectionReveal immediate>
+              <GameDetailsView
+                onBack={() => handleNavigate('games')}
+                onOpenWaitlist={() => setWaitlistOpen(true)}
+                onContactSupport={() => handleNavigate('contact')}
+              />
+            </SectionReveal>
+          )}
+
+          {currentView === 'about' && (
+            <>
+              <SectionReveal immediate>
+                <AboutView />
+              </SectionReveal>
+              <SectionReveal>
+                <MascotSpotlight />
+              </SectionReveal>
+              <SectionReveal>
+                <CallToAction
+                  onExploreGames={() => handleNavigate('games')}
+                  onContactStudio={() => handleNavigate('contact')}
+                />
+              </SectionReveal>
+            </>
+          )}
+
+          {currentView === 'devlog' && (
+            <SectionReveal immediate>
+              <DevlogView />
+            </SectionReveal>
+          )}
+
+          {currentView === 'contact' && (
+            <SectionReveal immediate>
+              <ContactView />
+            </SectionReveal>
+          )}
+        </main>
+
+        {/* Footer */}
+        <SectionReveal>
+          <Footer
+            onNavigate={handleNavigate}
+            onOpenPrivacyModal={() => setLegalModal('privacy')}
+            onOpenTermsModal={() => setLegalModal('terms')}
           />
-        )}
+        </SectionReveal>
 
-        {currentView === 'game-details' && (
-          <GameDetailsView
-            onBack={() => handleNavigate('games')}
-            onOpenWaitlist={() => setWaitlistOpen(true)}
-            onContactSupport={() => handleNavigate('contact')}
-          />
-        )}
+        {/* Interactive Modals */}
+        <PreRegisterModal
+          isOpen={waitlistOpen}
+          onClose={() => setWaitlistOpen(false)}
+        />
 
-        {currentView === 'about' && (
-          <>
-            <AboutView />
-            <MascotSpotlight />
-            <CallToAction
-              onExploreGames={() => handleNavigate('games')}
-              onContactStudio={() => handleNavigate('contact')}
-            />
-          </>
-        )}
+        <LegalModal
+          type={legalModal || 'privacy'}
+          isOpen={legalModal !== null}
+          onClose={() => setLegalModal(null)}
+        />
 
-        {currentView === 'devlog' && <DevlogView />}
-
-        {currentView === 'contact' && <ContactView />}
-      </main>
-
-      {/* Footer */}
-      <Footer
-        onNavigate={handleNavigate}
-        onOpenPrivacyModal={() => setLegalModal('privacy')}
-        onOpenTermsModal={() => setLegalModal('terms')}
-      />
-
-      {/* Interactive Modals */}
-      <PreRegisterModal
-        isOpen={waitlistOpen}
-        onClose={() => setWaitlistOpen(false)}
-      />
-
-      <LegalModal
-        type={legalModal || 'privacy'}
-        isOpen={legalModal !== null}
-        onClose={() => setLegalModal(null)}
-      />
-
-      {/* Privacy Consent Banner */}
-      <PrivacyBanner />
-    </div>
+        {/* Privacy Consent Banner */}
+        <PrivacyBanner />
+      </div>
+    </MotionConfig>
   );
 }
